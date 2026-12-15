@@ -28,7 +28,8 @@ The repository is split across these main pieces:
   updater wiring, and WebRTC connection handling
 - `web/` - a browser version that reuses the shared Vue components and swaps the
   Tauri IPC layer for browser-native WebRTC code
-- `signaling-server/` - a Cloudflare Worker and Durable Object WebSocket relay
+- `signaling-server/` - a thin legacy Worker that forwards the old
+  `entavi-signaling` hostname to the backend for already-released desktop builds
 - `website/` - the public marketing site
 
 ## How calls work
@@ -92,31 +93,25 @@ npm run dev
 
 By default, it runs on `http://localhost:5173`.
 
-## Run the signaling server locally
+## Signaling backend
 
-The signaling worker lives in `signaling-server/`:
-
-```sh
-cd signaling-server
-npm install
-npm run dev
-```
-
-Deploy it to Cloudflare Workers with:
-
-```sh
-npm run deploy
-```
-
-The desktop and web clients default to:
+Room signaling, usage counts and the launch APIs live in the separate
+`entavi-backend` repo (Cloudflare Worker + Durable Objects). The desktop and web
+clients default to:
 
 ```text
-wss://entavi-signaling.avdo.workers.dev/ws
+wss://entavi-backend.avdo.workers.dev/ws
 ```
 
-For local signaling tests, point the client engine at your Worker URL before
-creating or joining a room. Both the desktop and browser engines expose a
-`setSignalingUrl` hook for that.
+Older desktop builds still use `wss://entavi-signaling.avdo.workers.dev/ws`.
+The Worker in `signaling-server/` forwards that hostname to the backend over a
+service binding, so old and new clients meet in the same rooms. It can be
+removed once those versions are no longer in use.
+
+For local signaling tests, run the backend with `npm run dev` in
+`entavi-backend` and point the client engine at it before creating or joining a
+room. Both the desktop and browser engines expose a `setSignalingUrl` hook for
+that.
 
 ## Tech stack
 
@@ -137,18 +132,16 @@ service continue to evolve together.
 
 ## Usage counts
 
-To see whether people use the apps, the signaling worker keeps anonymous daily
-counters. It stores no IPs, IDs, names, call codes or room IDs.
+To see whether people use the apps, the backend keeps anonymous daily counters.
+It stores no IPs, IDs, names, call codes or room IDs.
 
 - `app.open` (by platform and version) - each app sends one ping on launch
 - `room.created` - a live call code was opened
-- `call.joined` - someone joined another person's code (a call happened)
-- `room.not_found` - someone tried an expired or invalid code
+- `room.joined` / `room.join_attempt` / `room.not_found` - joins of someone
+  else's code, and attempts with an expired or invalid code
 
-Read one day's counts (set the `ADMIN_TOKEN` worker secret first with
-`npx wrangler secret put ADMIN_TOKEN` in `signaling-server/`):
+Read one day's counts from the `entavi-backend` repo:
 
 ```sh
-curl -H "Authorization: Bearer $ADMIN_TOKEN" \
-  https://entavi-signaling.avdo.workers.dev/usage/2026-12-15
+ADMIN_TOKEN=... npm run metrics:daily -- 2026-12-15
 ```

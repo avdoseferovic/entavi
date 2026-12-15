@@ -2,16 +2,14 @@ name = "entavi-signaling"
 main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
-[durable_objects]
-bindings = [
-  { name = "ROOM", class_name = "Room" },
-  { name = "USAGE", class_name = "Usage" },
-]
+# Forward everything to the backend Worker, which now owns room signaling.
+services = [{ binding = "BACKEND", service = "entavi-backend" }]
 
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
 
+# Rooms moved to entavi-backend; room state is transient, so nothing to migrate.
 [[migrations]]
 tag = "v2"
-new_sqlite_classes = ["Usage"]
+deleted_classes = ["Room"]

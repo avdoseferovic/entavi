@@ -1,8 +1,8 @@
 // Anonymous usage ping: counts app opens per platform and version.
 // Sends no identifiers, names, call codes or device details - see
-// signaling-server/src/usage-rules.ts for exactly what the server accepts.
+// validateUsagePing in the entavi-backend repo (src/launch.ts) for exactly what the server accepts.
 
-const USAGE_URL = 'https://entavi-signaling.avdo.workers.dev/usage'
+const USAGE_URL = 'https://entavi-backend.avdo.workers.dev/api/usage'
 
 type UsagePlatform = 'web' | 'macos' | 'windows' | 'linux'
 

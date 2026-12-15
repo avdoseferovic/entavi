@@ -14,7 +14,7 @@ use crate::peer::PeerConn;
 use crate::signaling;
 use crate::types::*;
 
-const DEFAULT_SIGNALING_URL: &str = "wss://entavi-signaling.avdo.workers.dev/ws";
+const DEFAULT_SIGNALING_URL: &str = "wss://entavi-backend.avdo.workers.dev/ws";
 const ICE_QUEUE_MESSAGES: usize = 256;
 const CONN_STATE_QUEUE_MESSAGES: usize = 32;
 
