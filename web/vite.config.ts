@@ -1,6 +1,10 @@
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve, dirname } from 'path'
+import { readFileSync } from 'fs'
+
+// Web and desktop ship from the same release, so report the root app version.
+const { version } = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'))
 
 /**
  * Vite plugin that redirects resolved imports of Tauri composables
@@ -28,6 +32,7 @@ function redirectTauriImports(): Plugin {
 
 export default defineConfig({
   plugins: [redirectTauriImports(), vue()],
+  define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: {
       '@shared': resolve(__dirname, '../src'),

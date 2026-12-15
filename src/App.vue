@@ -5,6 +5,7 @@ import { useAppState } from './composables/useAppState'
 import { useTauri } from './composables/useTauri'
 import { setupListeners } from './composables/useTauriEvents'
 import { parseCode } from './lib/callcode'
+import { trackAppOpen } from './lib/usage'
 import AppBar from './components/AppBar.vue'
 import QrHomeView from './components/QrHomeView.vue'
 import ScanView from './components/ScanView.vue'
@@ -104,6 +105,7 @@ watch(
 )
 
 onMounted(async () => {
+  trackAppOpen()
   // Tauri-only wiring - skipped when the frontend is opened in a plain browser
   // (use the web/ app for browser previews; this is the desktop webview frontend).
   if (isTauriHost) {

@@ -29,6 +29,10 @@ jobs:
         working-directory: signaling-server
         run: npm ci
 
+      - name: Typecheck and test
+        working-directory: signaling-server
+        run: npm run typecheck && npm test
+
       - name: Publish to Cloudflare Workers
         working-directory: signaling-server
         run: npm run deploy

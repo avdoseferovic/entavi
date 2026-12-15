@@ -1,6 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 
-interface Env {
+import { countUsage, type UsageBindings } from "./usage";
+
+interface Env extends UsageBindings {
   METERED_API_KEY?: string;
 }
 
@@ -142,6 +144,7 @@ export class Room extends DurableObject<Env> {
         // If this is a join (not create) and no one is in the room, reject.
         // QR call codes are single-use: an expired/rotated code reads as not found.
         if (!msg.create && !hasExistingPeers) {
+          this.ctx.waitUntil(countUsage(this.env, ["room.not_found"]));
           ws.send(JSON.stringify({ type: "room_not_found" }));
           return;
         }
@@ -152,6 +155,12 @@ export class Room extends DurableObject<Env> {
         if (pendingLeave) {
           // Cancel the pending leave - this is a rejoin
           await this.ctx.storage.delete(pendingKey);
+        }
+
+        // Anonymous aggregate counts only (no room IDs, peer IDs or names).
+        // Reconnects are not counted again.
+        if (!pendingLeave) {
+          this.ctx.waitUntil(countUsage(this.env, [msg.create ? "room.created" : "call.joined"]));
         }
 
         // First peer to join owns the room (room-exists marker only).

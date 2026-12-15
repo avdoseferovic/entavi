@@ -134,3 +134,21 @@ Entavi is still a work in progress. The basics are in place: temporary room
 codes, peer discovery, direct audio, mute state, mic testing, and reconnect
 handling. Expect rough edges while the desktop app, browser app, and signaling
 service continue to evolve together.
+
+## Usage counts
+
+To see whether people use the apps, the signaling worker keeps anonymous daily
+counters. It stores no IPs, IDs, names, call codes or room IDs.
+
+- `app.open` (by platform and version) - each app sends one ping on launch
+- `room.created` - a live call code was opened
+- `call.joined` - someone joined another person's code (a call happened)
+- `room.not_found` - someone tried an expired or invalid code
+
+Read one day's counts (set the `ADMIN_TOKEN` worker secret first with
+`npx wrangler secret put ADMIN_TOKEN` in `signaling-server/`):
+
+```sh
+curl -H "Authorization: Bearer $ADMIN_TOKEN" \
+  https://entavi-signaling.avdo.workers.dev/usage/2026-12-15
+```

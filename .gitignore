@@ -21,3 +21,6 @@ gen/
 .env.*
 .wrangler/
 .agents
+
+# Wrangler local secrets
+.dev.vars

@@ -4,6 +4,7 @@ import { useAppState } from '@shared/composables/useAppState'
 import { useTauri } from './composables/useWeb'
 import { setupListeners } from './composables/useWebEvents'
 import { parseCode } from '@shared/lib/callcode'
+import { trackAppOpen } from '@shared/lib/usage'
 import AppBar from '@shared/components/AppBar.vue'
 import QrHomeView from '@shared/components/QrHomeView.vue'
 import ScanView from '@shared/components/ScanView.vue'
@@ -97,6 +98,7 @@ watch(
 )
 
 onMounted(async () => {
+  trackAppOpen()
   const savedNoiseSuppression = localStorage.getItem('entavi:noiseSuppression')
   if (savedNoiseSuppression !== null) {
     state.noiseSuppression = savedNoiseSuppression !== 'false'
