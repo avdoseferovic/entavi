@@ -1,27 +1,16 @@
-import { Hono } from "hono";
+// Legacy signaling hostname (entavi-signaling.avdo.workers.dev).
+//
+// Room signaling now lives in the entavi-backend Worker. Released desktop
+// builds still connect here, so every request is forwarded to the backend over
+// a service binding (WebSocket upgrades included). That keeps old and new
+// clients in the same rooms. Remove this Worker once old versions are gone.
 
-export { Room } from "./room";
+interface Env {
+  BACKEND: Fetcher;
+}
 
-type Env = {
-  Bindings: {
-    ROOM: DurableObjectNamespace;
-    METERED_API_KEY?: string;
-  };
-};
-
-const app = new Hono<Env>();
-
-app.get("/ws/:roomId", async (c) => {
-  const upgradeHeader = c.req.header("Upgrade");
-  if (upgradeHeader !== "websocket") {
-    return c.text("Expected WebSocket upgrade", 426);
-  }
-
-  const roomId = c.req.param("roomId");
-  const id = c.env.ROOM.idFromName(roomId);
-  const stub = c.env.ROOM.get(id);
-
-  return stub.fetch(c.req.raw);
-});
-
-export default app;
+export default {
+  fetch(request: Request, env: Env): Promise<Response> {
+    return env.BACKEND.fetch(request);
+  },
+} satisfies ExportedHandler<Env>;

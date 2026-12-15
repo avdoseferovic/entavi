@@ -3,7 +3,7 @@ import { WebPeer } from "./peer";
 import { AudioManager } from "./audio";
 import type { AudioDevice } from "@shared/types";
 
-const DEFAULT_SIGNALING_URL = "wss://entavi-signaling.avdo.workers.dev/ws";
+const DEFAULT_SIGNALING_URL = "wss://entavi-backend.avdo.workers.dev/ws";
 
 type Listener = (...args: unknown[]) => void;
 
